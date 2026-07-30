@@ -124,18 +124,30 @@ impl Compiler {
             Expr::Binary { left, operator, right } => {
                 self.expression(left, fc)?;
                 self.expression(right, fc)?;
-                emit(&mut fc.code, match operator {
-                    BinaryOp::Add => OpCode::Add, BinaryOp::Subtract => OpCode::Subtract,
-                    BinaryOp::Multiply => OpCode::Multiply, BinaryOp::Divide => OpCode::Divide,
-                    BinaryOp::Equal => OpCode::Equal,
-                    BinaryOp::NotEqual => { emit(&mut fc.code, OpCode::Equal); OpCode::Not },
-                    BinaryOp::Greater => OpCode::Greater,
-                    BinaryOp::Less => OpCode::Less,
-                    BinaryOp::GreaterEqual => { emit(&mut fc.code, OpCode::Less); OpCode::Not },
-                    BinaryOp::LessEqual => { emit(&mut fc.code, OpCode::Greater); OpCode::Not },
-                    BinaryOp::And => OpCode::And,
-                    BinaryOp::Or => OpCode::Or,
-                });
+                
+                match operator {
+                    BinaryOp::Add => emit(&mut fc.code, OpCode::Add),
+                    BinaryOp::Subtract => emit(&mut fc.code, OpCode::Subtract),
+                    BinaryOp::Multiply => emit(&mut fc.code, OpCode::Multiply),
+                    BinaryOp::Divide => emit(&mut fc.code, OpCode::Divide),
+                    BinaryOp::Equal => emit(&mut fc.code, OpCode::Equal),
+                    BinaryOp::NotEqual => {
+                        emit(&mut fc.code, OpCode::Equal);
+                        emit(&mut fc.code, OpCode::Not);
+                    }
+                    BinaryOp::Greater => emit(&mut fc.code, OpCode::Greater),
+                    BinaryOp::Less => emit(&mut fc.code, OpCode::Less),
+                    BinaryOp::GreaterEqual => {
+                        emit(&mut fc.code, OpCode::Less);
+                        emit(&mut fc.code, OpCode::Not);
+                    }
+                    BinaryOp::LessEqual => {
+                        emit(&mut fc.code, OpCode::Greater);
+                        emit(&mut fc.code, OpCode::Not);
+                    }
+                    BinaryOp::And => emit(&mut fc.code, OpCode::And),
+                    BinaryOp::Or => emit(&mut fc.code, OpCode::Or),
+                }
             }
             Expr::Call { name, arguments } => {
                 for argument in arguments { self.expression(argument, fc)?; }

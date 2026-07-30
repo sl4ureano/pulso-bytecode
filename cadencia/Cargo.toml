@@ -4,4 +4,4 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-pulso = { path = "../../pulso" }
+pulso = { git = "https://github.com/sl4ureano/pulso" }
