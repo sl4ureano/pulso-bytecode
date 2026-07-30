@@ -1,0 +1,8 @@
+funcao dobro(numero) {
+    retorne numero * 2;
+}
+
+var resposta = dobro(21);
+mostre("Pulso compilada:");
+mostre(resposta);
+
